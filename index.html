@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0E14">
+<title>MCQ Quiz Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Noto+Sans:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--paper:#0B0E14;--ink:#E8ECF4;--card:#151A24;--mark:#FFD84D;--ok:#34C98A;--bad:#FF5C6C;--line:#2A3345;--muted:#8B96AD}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 'Noto Sans','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+h1{font:800 clamp(28px,7vw,40px)/1.1 'Bricolage Grotesque',sans-serif;margin:0;text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:5px;text-underline-offset:7px}
+h2{font:700 22px 'Bricolage Grotesque',sans-serif;margin:0 0 8px}
+.sub{color:var(--muted);margin:8px 0 22px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+button,.btn{font-weight:600;font-size:16px;font-family:inherit;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer}
+button.main{background:var(--mark);border-color:var(--mark);color:#0B0E14}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.drop{display:block;text-align:center;border:2px dashed var(--muted);border-radius:14px;padding:28px 16px;cursor:pointer;background:var(--card)}
+.drop input{display:none}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:2px solid var(--line)}
+textarea,input[type=text],input[type=password]{width:100%;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+textarea{min-height:48px;resize:none;overflow:hidden;margin:8px 0;line-height:1.5}
+.opt-edit textarea{margin:0;min-height:0;flex:1;min-width:0}
+.opt-edit{display:flex;gap:8px;align-items:center;margin:6px 0}
+.opt-edit input[type=radio]{width:20px;height:20px;accent-color:var(--ok);flex:none}
+.warn{color:var(--bad);font-size:15px;margin:6px 0 0}
+.msg{color:var(--bad);margin:10px 0;white-space:pre-wrap}
+.msg.info{color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--mark);transition:width .3s}
+.qtext{font-size:20px;font-weight:600;margin:0 0 16px;white-space:pre-wrap}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:start;margin-bottom:10px;padding:12px 14px;font-weight:400}
+.bub{flex:none;width:32px;height:32px;border:2px solid var(--muted);border-radius:50%;display:grid;place-items:center;font:700 14px 'Noto Sans',sans-serif;background:var(--paper);color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:rgba(52,201,138,.14)}.opt.ok .bub{background:var(--ok);border-color:var(--ok);color:#0B0E14}
+.opt.no{border-color:var(--bad);background:rgba(255,92,108,.14)}.opt.no .bub{background:var(--bad);border-color:var(--bad);color:#0B0E14}
+dialog{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:22px;max-width:420px;width:calc(100% - 32px);color:var(--ink);font:inherit}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog.good{border-color:var(--ok)}dialog.bad{border-color:var(--bad)}
+dialog h2{font-size:26px}.good h2{color:var(--ok)}.bad h2{color:var(--bad)}
+.score{font:800 56px 'Bricolage Grotesque',sans-serif;margin:6px 0}
+label.chk{display:flex;gap:8px;align-items:center;margin:12px 0}
+a{color:var(--mark)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>MCQ Quiz Maker</h1>
+  <button id="openSet" aria-label="Settings">Settings</button>
+</header>
+
+<!-- 1. Upload -->
+<section id="setup">
+  <p class="sub">Upload photos of your MCQs with the answers marked. They turn into a quiz you can test yourself with.</p>
+  <label class="drop"><input type="file" id="files" accept="image/*" multiple><b>Choose photos</b><br><span style="color:var(--muted)">or take a picture with your camera</span></label>
+  <div class="thumbs" id="thumbs"></div>
+  <label class="chk"><input type="checkbox" id="shuf"> Shuffle question order</label>
+  <div class="row"><button class="main" id="scan" disabled>Read my MCQs</button><button id="cont" class="hide">Continue last quiz</button></div>
+  <div id="msg" class="msg"></div>
+</section>
+
+<!-- 2. Review -->
+<section id="review" class="hide">
+  <h2>Check the text</h2>
+  <p class="sub">Fix any mistake the scan made. Tick the circle next to the correct answer.</p>
+  <div id="list"></div>
+  <div class="row"><button id="back">Back</button><button class="main" id="start">Start quiz</button></div>
+</section>
+
+<!-- 3. Quiz -->
+<section id="quiz" class="hide">
+  <div class="row"><b id="count"></b><button id="quit">Quit</button></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="card"><p class="qtext" id="qtext" dir="auto"></p><div id="opts"></div></div>
+</section>
+
+<!-- 4. Result -->
+<section id="result" class="hide">
+  <div class="card" style="text-align:center">
+    <h2>Quiz finished</h2>
+    <div class="score" id="final"></div>
+    <p id="verdict" class="sub"></p>
+    <div class="row" style="justify-content:center"><button id="retry" class="main">Retry wrong ones</button><button id="again">Restart all</button><button id="newq">New photos</button></div>
+  </div>
+</section>
+</main>
+
+<dialog id="pop"><h2 id="popT"></h2><p id="popB" dir="auto"></p><button class="main" id="popN"></button></dialog>
+
+<dialog id="set">
+  <h2>Settings</h2>
+  <p>Gemini API key (free at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>). It is saved only in this browser.</p>
+  <input type="text" id="key" name="gkey-field" placeholder="Paste your API key" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc">
+  <p style="margin-top:14px">Model</p>
+  <input type="text" id="model" placeholder="gemini-3.5-flash-lite">
+  <p class="sub" style="font-size:14px;margin:6px 0 16px">If scanning says the model was not found, put a newer Gemini Flash model name here.</p>
+  <label class="chk"><input type="checkbox" id="edit"> Edit mode: check and fix the scanned text before the quiz (this shows the answers)</label>
+  <div class="row"><button id="setX">Close</button><button class="main" id="setS">Save</button></div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L='ABCDEFGHIJ';
+let imgs=[],qs=[],order=[],i=0,score=0,wrong=[],locked=false;
+
+const PROMPT=`You are reading photos of multiple-choice questions (MCQs). Extract EVERY question exactly as written, in its original language and script. Do NOT translate, correct, rephrase or fix spelling. Keep numbers, symbols and punctuation unchanged. For each question return: "question" (the text without its leading number), "options" (each option's text without its label such as A, B, a), 1, ক, খ), and "answerIndex" (0-based index of the correct option, as shown in the image by a tick, circle, highlight, bold text, or an answer line or key; use -1 only if the image truly shows no answer). Keep the original order.`;
+
+const grow=el=>{el.style.height='auto';el.style.height=el.scrollHeight+'px'};
+const growAll=()=>document.querySelectorAll('#list textarea').forEach(grow);
+function show(id){['setup','review','quiz','result'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));scrollTo(0,0);if(id==='review')growAll()}
+function say(t,info){const m=$('#msg');m.textContent=t;m.className='msg'+(info?' info':'')}
+
+/* settings */
+$('#openSet').onclick=()=>{$('#edit').checked=localStorage.getItem('gedit')==='1';$('#key').value=localStorage.getItem('gkey')||'';$('#model').value=localStorage.getItem('gmodel')||'';$('#set').showModal()};
+$('#setX').onclick=()=>$('#set').close();
+$('#setS').onclick=()=>{localStorage.setItem('gkey',$('#key').value.trim());localStorage.setItem('gmodel',$('#model').value.trim());localStorage.setItem('gedit',$('#edit').checked?'1':'0');$('#set').close()};
+
+/* upload */
+function toB64(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);res(c.toDataURL('image/jpeg',.9))};im.onerror=()=>rej(new Error('Could not open one of the images.'));im.src=URL.createObjectURL(file)})}
+$('#files').onchange=async e=>{
+  const fs=[...e.target.files];if(!fs.length)return;
+  say('Preparing photos...',true);
+  try{imgs=await Promise.all(fs.map(toB64))}catch(err){return say(err.message)}
+  $('#thumbs').innerHTML=imgs.map(d=>`<img src="${d}" alt="">`).join('');
+  $('#scan').disabled=false;say('');
+};
+
+/* scan with Gemini */
+$('#scan').onclick=async()=>{
+  const key=localStorage.getItem('gkey');
+  if(!key){say('Add your Gemini API key in Settings first.');return $('#openSet').click()}
+  const model=localStorage.getItem('gmodel')||'gemini-3.5-flash-lite';
+  $('#scan').disabled=true;say('Reading your MCQs... this can take up to a minute.',true);
+  try{
+    const parts=[{text:PROMPT},...imgs.map(d=>({inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}}))];
+    const doFetch=()=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0,responseMimeType:'application/json',
+        responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{question:{type:'STRING'},options:{type:'ARRAY',items:{type:'STRING'}},answerIndex:{type:'INTEGER'}},required:['question','options','answerIndex']}}}})});
+    let r,data;
+    for(let a=1;a<=4;a++){
+      r=await doFetch();data=await r.json();
+      if(r.ok||![429,500,503,504].includes(r.status)||a===4)break;
+      say(`Google is busy. Retrying (${a} of 3)...`,true);
+      await new Promise(z=>setTimeout(z,a*4000));
+    }
+    if(!r.ok)throw new Error(data.error?.message||('Error '+r.status));
+    const txt=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'[]';
+    qs=JSON.parse(txt.replace(/```json|```/g,'').trim()).filter(q=>q.question&&q.options?.length>1);
+    if(!qs.length)throw new Error('No MCQs found. Try a clearer, closer photo.');
+    say('');launch();
+  }catch(err){say('Scan failed: '+err.message)}
+  $('#scan').disabled=false;
+};
+
+/* after scan: straight to quiz, unless Edit mode is on */
+function launch(){
+  if(localStorage.getItem('gedit')==='1'){renderReview();show('review');return}
+  const ok=qs.filter(q=>q.answerIndex>=0&&q.answerIndex<q.options.length);
+  if(!ok.length){say('No marked answers were found in the photos, so a quiz cannot be made. Turn on Edit mode in Settings to pick the answers yourself.');return}
+  if(ok.length<qs.length)alert((qs.length-ok.length)+' question(s) had no answer marked and were skipped.');
+  qs=ok;localStorage.setItem('lastQuiz',JSON.stringify(qs));
+  begin(qs.map((_,n)=>n),$('#shuf').checked);
+}
+
+/* review (Edit mode only) */
+function renderReview(){
+  $('#list').innerHTML=qs.map((q,n)=>`<div class="card" data-q="${n}"><div class="row"><b>Question ${n+1}</b><button data-del>Remove</button></div>
+  <textarea data-f="q" dir="auto">${esc(q.question)}</textarea>
+  ${q.options.map((o,k)=>`<label class="opt-edit"><input type="radio" name="a${n}" data-f="a" data-k="${k}" ${q.answerIndex===k?'checked':''} aria-label="Correct answer"><span class="bub">${L[k]||k+1}</span><textarea rows="1" data-f="o" data-k="${k}" dir="auto">${esc(o)}</textarea></label>`).join('')}
+  ${q.answerIndex<0||q.answerIndex>=q.options.length?'<p class="warn">No answer was found in the photo. Pick the correct one.</p>':''}</div>`).join('');
+}
+$('#list').addEventListener('input',e=>{const t=e.target,c=t.closest('[data-q]');if(!c)return;const n=+c.dataset.q;
+  grow(t);if(t.dataset.f==='q')qs[n].question=t.value;if(t.dataset.f==='o')qs[n].options[+t.dataset.k]=t.value});
+$('#list').addEventListener('change',e=>{const t=e.target,c=t.closest('[data-q]');if(t.dataset.f==='a'){qs[+c.dataset.q].answerIndex=+t.dataset.k;c.querySelector('.warn')?.remove()}});
+$('#list').addEventListener('click',e=>{if(e.target.matches('[data-del]')){qs.splice(+e.target.closest('[data-q]').dataset.q,1);renderReview()}});
+$('#back').onclick=()=>show('setup');
+$('#start').onclick=()=>{
+  const bad=qs.findIndex(q=>q.answerIndex<0||q.answerIndex>=q.options.length);
+  if(!qs.length)return;
+  if(bad>-1){alert('Question '+(bad+1)+' has no correct answer selected.');return}
+  localStorage.setItem('lastQuiz',JSON.stringify(qs));begin(qs.map((_,n)=>n),$('#shuf').checked);
+};
+
+/* quiz */
+function begin(idx,shuffle){
+  order=[...idx];if(shuffle)for(let a=order.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[order[a],order[b]]=[order[b],order[a]]}
+  i=0;score=0;wrong=[];show('quiz');ask();
+}
+function ask(){
+  const q=qs[order[i]];locked=false;
+  $('#count').textContent=`Question ${i+1} of ${order.length}`;$('#prog').style.width=(i/order.length*100)+'%';
+  $('#qtext').textContent=q.question;
+  $('#opts').innerHTML=q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="bub">${L[k]||k+1}</span><span dir="auto">${esc(o)}</span></button>`).join('');
+}
+$('#opts').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||locked)return;locked=true;
+  const q=qs[order[i]],k=+b.dataset.k,ok=k===q.answerIndex,btns=[...$('#opts').children];
+  btns[q.answerIndex].classList.add('ok');if(!ok){b.classList.add('no');wrong.push(order[i])}else score++;
+  const p=$('#pop');p.className=ok?'good':'bad';
+  $('#popT').textContent=ok?'Correct!':'Wrong answer';
+  $('#popB').textContent=ok?'Nice work.':`Correct answer: ${L[q.answerIndex]||q.answerIndex+1}. ${q.options[q.answerIndex]}`;
+  $('#popN').textContent=i+1<order.length?'Next question':'See score';
+  setTimeout(()=>p.showModal(),250);
+});
+$('#popN').onclick=()=>{$('#pop').close();i++;i<order.length?ask():finish()};
+$('#pop').addEventListener('cancel',e=>e.preventDefault());
+$('#quit').onclick=()=>{if(confirm('Quit this quiz?'))show('setup')};
+
+function finish(){
+  $('#final').textContent=`${score} / ${order.length}`;
+  const pct=Math.round(score/order.length*100);
+  $('#verdict').textContent=`${pct}% correct`+(wrong.length?`, ${wrong.length} to review.`:'. Perfect!');
+  $('#retry').classList.toggle('hide',!wrong.length);show('result');
+}
+$('#retry').onclick=()=>begin(wrong,false);
+$('#again').onclick=()=>begin(qs.map((_,n)=>n),$('#shuf').checked);
+$('#newq').onclick=()=>{imgs=[];$('#thumbs').innerHTML='';$('#files').value='';$('#scan').disabled=true;show('setup')};
+
+/* last quiz */
+try{const s=JSON.parse(localStorage.getItem('lastQuiz')||'null');if(s?.length){$('#cont').classList.remove('hide');$('#cont').onclick=()=>{qs=s;launch()}}}catch(e){}
+</script>
+</body>
+</html>
